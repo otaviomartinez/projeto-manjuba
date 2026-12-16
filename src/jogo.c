@@ -1,10 +1,26 @@
 #include "jogo.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 /* Leva 1, leva 2 e chefe. */
 static const int inimigos_por_combate[NUM_COMBATES] = {3, 2, 1};
 static const int vida_por_combate[NUM_COMBATES] = {30, 45, 90};
+
+static Personagem* encontrar_alvo_aleatorio_jogador(Batalha* b) {
+    Personagem* vivos[MAX_JOGADORES];
+    int qtd_vivos = 0;
+
+    for (int i = 0; i < b->quantidade_jogadores; i++) {
+        if (b->jogadores[i].vivo) {
+            vivos[qtd_vivos++] = &b->jogadores[i];
+        }
+    }
+
+    if (qtd_vivos == 0) return NULL;
+    return vivos[rand() % qtd_vivos];
+}
 
 static void pular_personagens_mortos(Jogo* jogo) {
     if (!jogo || jogo->batalha.turno.quantidade_personagens <= 0) return;
@@ -61,13 +77,14 @@ int jogo_inicializar(Jogo* jogo) {
     if (!jogo) return 0;
 
     memset(jogo, 0, sizeof(*jogo));
+    srand((unsigned int)time(NULL));
 
     jogo->cartas[0] = criar_carta("Espadada", "Ataque no primeiro inimigo vivo", 'A', 0, 12);
     jogo->cartas[1] = criar_carta("Curativo", "Cura o proprio personagem", 'C', 0, 10);
     jogo->cartas[2] = criar_carta("Terremoto", "Dano em todos os inimigos vivos", 'A', 1, 7);
     jogo->cartas[3] = criar_carta("Investida", "Ataque forte no primeiro inimigo", 'A', 0, 15);
     jogo->cartas[4] = criar_carta("Bandagem", "Cura leve no proprio personagem", 'C', 0, 6);
-    jogo->carta_inimigo = criar_carta("Soco", "Ataque inimigo", 'A', 0, 6);
+    jogo->carta_inimigo = criar_carta("Soco", "Ataque inimigo", 'A', 0, 10);
 
     jogo->batalha.quantidade_jogadores = MAX_JOGADORES;
     jogo->batalha.jogadores[0] = criar_personagem("Ana", 60, 60, 12, 1, 0);
@@ -202,6 +219,36 @@ int jogo_eh_chefe(const Jogo* jogo) {
     return jogo != NULL && jogo->combate_atual == NUM_COMBATES;
 }
 
+EstadoJogo jogo_obter_estado(const Jogo* jogo) {
+    if (!jogo) return JOGO_DERROTA;
+    return jogo->estado;
+}
+
+int jogo_obter_combate_atual(const Jogo* jogo) {
+    if (!jogo) return 0;
+    return jogo->combate_atual;
+}
+
+int jogo_obter_quantidade_jogadores(const Jogo* jogo) {
+    if (!jogo) return 0;
+    return jogo->batalha.quantidade_jogadores;
+}
+
+int jogo_obter_quantidade_inimigos(const Jogo* jogo) {
+    if (!jogo) return 0;
+    return jogo->batalha.quantidade_inimigos;
+}
+
+const Personagem* jogo_obter_jogador(const Jogo* jogo, int indice) {
+    if (!jogo || indice < 0 || indice >= jogo->batalha.quantidade_jogadores) return NULL;
+    return &jogo->batalha.jogadores[indice];
+}
+
+const Personagem* jogo_obter_inimigo(const Jogo* jogo, int indice) {
+    if (!jogo || indice < 0 || indice >= jogo->batalha.quantidade_inimigos) return NULL;
+    return &jogo->batalha.inimigos[indice];
+}
+
 void jogo_aplicar_carta(Jogo* jogo, Personagem* ator, Carta carta) {
     if (!jogo || !ator) return;
 
@@ -224,7 +271,9 @@ void jogo_aplicar_carta(Jogo* jogo, Personagem* ator, Carta carta) {
             jogo_registrar_log(jogo, msg);
         }
     } else {
-        Personagem* alvo = encontrar_alvo(&jogo->batalha, ator->jogavel);
+        Personagem* alvo = ator->jogavel
+            ? encontrar_alvo(&jogo->batalha, ator->jogavel)
+            : encontrar_alvo_aleatorio_jogador(&jogo->batalha);
         if (alvo) {
             tomar_dano(alvo, carta.efeito, alvo->vivo);
             snprintf(msg, sizeof msg, "%s recebe %d de dano: vida %d",

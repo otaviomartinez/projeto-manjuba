@@ -63,6 +63,20 @@ int jogo_eh_turno_jogador(Jogo* jogo);
 /* Indica se o combate atual e o combate do chefe. */
 int jogo_eh_chefe(const Jogo* jogo);
 
+/* Retorna o estado atual do jogo (JOGO_EM_ANDAMENTO, JOGO_VITORIA_COMBATE, JOGO_VITORIA ou JOGO_DERROTA). */
+EstadoJogo jogo_obter_estado(const Jogo* jogo);
+
+/* Retorna o numero do combate atual (1..NUM_COMBATES). */
+int jogo_obter_combate_atual(const Jogo* jogo);
+
+/* Retorna a quantidade de jogadores e de inimigos do combate atual. */
+int jogo_obter_quantidade_jogadores(const Jogo* jogo);
+int jogo_obter_quantidade_inimigos(const Jogo* jogo);
+
+/* Retorna ponteiro somente-leitura para o jogador ou inimigo no indice informado, ou NULL se invalido. */
+const Personagem* jogo_obter_jogador(const Jogo* jogo, int indice);
+const Personagem* jogo_obter_inimigo(const Jogo* jogo, int indice);
+
 /* Aplica o efeito de uma carta (cura, dano em area ou dano individual) e registra no log. */
 void jogo_aplicar_carta(Jogo* jogo, Personagem* ator, Carta carta);
 
