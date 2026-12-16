@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <raylib.h>
 #include "batalha.h"
 #include "baralho.h"
 #include "carta.h"

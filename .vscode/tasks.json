@@ -4,14 +4,16 @@
     {
       "label": "Compilar programa",
       "type": "shell",
-      "command": "gcc",
-      "args": [
-        "${workspaceFolder}\\src\\*.c",
-        "-Wall",
-        "-g",
-        "-o",
-        "${workspaceFolder}\\programa.exe"
-      ],
+      "command": "make",
+      "windows": {
+        "command": "if (Get-Command make -ErrorAction SilentlyContinue) { make } elseif (Get-Command mingw32-make -ErrorAction SilentlyContinue) { mingw32-make } else { gcc (Get-ChildItem src/*.c).FullName -Wall -g -Iraylib/include -IC:/raylib/include -IC:/raylib/raylib/src -Lraylib/lib -LC:/raylib/lib -LC:/raylib/raylib/src -o jogo.exe -lraylib -lopengl32 -lgdi32 -lwinmm }",
+        "options": {
+          "shell": {
+            "executable": "powershell.exe",
+            "args": ["-NoProfile", "-Command"]
+          }
+        }
+      },
       "group": {
         "kind": "build",
         "isDefault": true
