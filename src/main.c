@@ -28,7 +28,7 @@ static int escolher(Baralho* b, int automatico) {
     char linha[80];
     for (;;) {
         for (int i = 0; i < CARTAS_MAO && i < b->qtd; i++) {
-            int id = b->cartas[(b->inicio + i) % MAX_CARTAS];
+            int id = cartaNaPosicao(b, i + 1);
             if (automatico && cartas[id].tipo == 'A') return i + 1;
             if (!automatico) printf("%d - %s (%d)\n", i+1, cartas[id].nome, cartas[id].efeito);
         }
