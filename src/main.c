@@ -2,6 +2,7 @@
 #include <string.h>
 #include <raylib.h>
 #include "jogo.h"
+#include "interface.h"
 
 static void mostrar_estado(const Batalha* b) {
     for (int equipe = 0; equipe < 2; equipe++) {
@@ -65,11 +66,8 @@ int main(int argc, char** argv) {
     int automatico = argc > 1 && strcmp(argv[1], "--auto") == 0;
     Jogo jogo;
 
-    if (!jogo_inicializar(&jogo)) {
-        fprintf(stderr, "Falha ao inicializar o jogo.\n");
-        return 1;
-    }
-
+    
+    /* Jogo no terminal, comentado pra implementação da interface
     int sair = 0;
     while (!sair) {
         mostrar_ordem_turnos(&jogo);
@@ -107,7 +105,12 @@ int main(int argc, char** argv) {
             break;
         }
     }
-
-    jogo_finalizar(&jogo);
+    */
+    if (interface_inicializar(&jogo) == 0) {
+       fprintf(stderr, "Falha ao inicializar o jogo.\n");
+       return 1;
+    }
+    loop_jogo(&jogo);
+    interface_finalizar(&jogo);
     return 0;
 }

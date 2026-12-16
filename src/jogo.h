@@ -18,7 +18,7 @@ typedef enum EstadoJogo {
     JOGO_DERROTA
 } EstadoJogo;
 
-typedef struct Jogo {
+typedef struct {
     Batalha batalha;
     Baralho* baralhos[MAX_JOGADORES];
     Carta cartas[NUM_CARTAS];
