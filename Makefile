@@ -17,17 +17,19 @@ endif
 
 ifeq ($(shell echo "sh"),sh)
 	MKDIR_BUILD = mkdir -p build
-	RM_CLEAN = rm -rf build jogo.exe test_batalha.exe test_baralho.exe
+	RM_CLEAN = rm -rf build jogo.exe test_batalha.exe test_baralho.exe test_personagem.exe test_turno.exe
 	RUN_JOGO = ./jogo.exe
+	RUN_TESTS = ./test_personagem.exe && ./test_turno.exe && ./test_batalha.exe && ./test_baralho.exe
 else
 	MKDIR_BUILD = if not exist build mkdir build
-	RM_CLEAN = if exist build rmdir /s /q build & if exist jogo.exe del /q jogo.exe & if exist test_batalha.exe del /q test_batalha.exe & if exist test_baralho.exe del /q test_baralho.exe
+	RM_CLEAN = if exist build rmdir /s /q build & if exist jogo.exe del /q jogo.exe & if exist test_batalha.exe del /q test_batalha.exe & if exist test_baralho.exe del /q test_baralho.exe & if exist test_personagem.exe del /q test_personagem.exe & if exist test_turno.exe del /q test_turno.exe
 	RUN_JOGO = .\jogo.exe
+	RUN_TESTS = .\test_personagem.exe && .\test_turno.exe && .\test_batalha.exe && .\test_baralho.exe
 endif
 
-OBJS = build/personagem.o build/turno.o build/main.o build/carta.o build/batalha.o build/baralho.o
+OBJS = build/personagem.o build/turno.o build/main.o build/carta.o build/batalha.o build/baralho.o build/jogo.o
 
-.PHONY: all run clean
+.PHONY: all run test clean
 
 all: jogo.exe
 
@@ -46,14 +48,26 @@ build/carta.o: src/carta.c src/carta.h | build
 build/batalha.o: src/batalha.c src/batalha.h src/personagem.h src/turno.h | build
 	$(CC) $(CFLAGS) -c src/batalha.c -o build/batalha.o
 
-build/main.o: src/main.c src/personagem.h src/turno.h src/carta.h src/batalha.h src/baralho.h | build
+build/jogo.o: src/jogo.c src/jogo.h src/batalha.h src/baralho.h src/carta.h src/personagem.h src/turno.h | build
+	$(CC) $(CFLAGS) -c src/jogo.c -o build/jogo.o
+
+build/main.o: src/main.c src/jogo.h src/personagem.h src/turno.h src/carta.h src/batalha.h src/baralho.h | build
 	$(CC) $(CFLAGS) -c src/main.c -o build/main.o
+
+test_personagem.exe: tests/test_personagem.c build/personagem.o
+	$(CC) $(CFLAGS) tests/test_personagem.c build/personagem.o -o test_personagem.exe
+
+test_turno.exe: tests/test_turno.c build/turno.o build/personagem.o
+	$(CC) $(CFLAGS) tests/test_turno.c build/turno.o build/personagem.o -o test_turno.exe
 
 test_batalha.exe: tests/test_batalha.c build/batalha.o build/personagem.o build/turno.o
 	$(CC) $(CFLAGS) tests/test_batalha.c build/batalha.o build/personagem.o build/turno.o -o test_batalha.exe
 
 test_baralho.exe: tests/test_baralho.c build/baralho.o
 	$(CC) $(CFLAGS) tests/test_baralho.c build/baralho.o -o test_baralho.exe
+
+test: test_personagem.exe test_turno.exe test_batalha.exe test_baralho.exe
+	$(RUN_TESTS)
 
 build/baralho.o: src/baralho.c src/baralho.h | build
 	$(CC) $(CFLAGS) -c src/baralho.c -o build/baralho.o
