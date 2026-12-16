@@ -27,7 +27,7 @@ else
 	RUN_TESTS = .\test_personagem.exe && .\test_turno.exe && .\test_batalha.exe && .\test_baralho.exe
 endif
 
-OBJS = build/personagem.o build/turno.o build/main.o build/carta.o build/batalha.o build/baralho.o build/jogo.o
+OBJS = build/personagem.o build/turno.o build/main.o build/carta.o build/batalha.o build/baralho.o build/jogo.o build/interface.o
 
 .PHONY: all run test clean
 
@@ -51,7 +51,10 @@ build/batalha.o: src/batalha.c src/batalha.h src/personagem.h src/turno.h | buil
 build/jogo.o: src/jogo.c src/jogo.h src/batalha.h src/baralho.h src/carta.h src/personagem.h src/turno.h | build
 	$(CC) $(CFLAGS) -c src/jogo.c -o build/jogo.o
 
-build/main.o: src/main.c src/jogo.h src/personagem.h src/turno.h src/carta.h src/batalha.h src/baralho.h | build
+build/interface.o: src/interface.c src/interface.h src/jogo.h src/batalha.h src/baralho.h src/carta.h src/personagem.h src/turno.h | build
+	$(CC) $(CFLAGS) -c src/interface.c -o build/interface.o
+
+build/main.o: src/main.c src/jogo.h src/interface.h src/personagem.h src/turno.h src/carta.h src/batalha.h src/baralho.h | build
 	$(CC) $(CFLAGS) -c src/main.c -o build/main.o
 
 test_personagem.exe: tests/test_personagem.c build/personagem.o

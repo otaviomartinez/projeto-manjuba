@@ -2,6 +2,7 @@
 #include <string.h>
 #include <raylib.h>
 #include "jogo.h"
+#include "interface.h"
 
 static void mostrar_estado(const Batalha* b) {
     for (int equipe = 0; equipe < 2; equipe++) {
