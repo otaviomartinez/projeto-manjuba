@@ -1,4 +1,4 @@
-Jogo de RPG de turno com cartas rotativas, desenvolvido em C para a disciplina de Estruturas de Dados (UFSCar 2026/2).
+Jogo de RPG de turno com cartas rotativas, desenvolvido em C com interface gráfica em **raylib** para a disciplina de Estruturas de Dados (UFSCar 2026/2).
 
 Autores:
 - Gabriel Cotrim Lemos
@@ -8,55 +8,57 @@ Autores:
 
 # Implementação atual
 
-O projeto possui os TADs e módulos principais do jogo:
+O projeto está organizado nos seguintes TADs e módulos em `src/`:
 
-- `Personagem`: controla nome, vida, iniciativa, estado vivo/derrotado e vínculo com um baralho.
+- `Personagem`: controla nome, vida, vida máxima, iniciativa, estado vivo/derrotado e vínculo com um baralho.
 - `Carta`: representa cartas de ataque e cura, com efeito individual ou em área.
-- `Baralho`: implementa uma fila circular de cartas, armazenadas como IDs inteiros, com suporte para rotação e uso das cartas disponíveis.
-- `Turno`: organiza os personagens por iniciativa e controla o avanço dos turnos.
+- `Baralho`: implementa uma fila circular de cartas, armazenadas como IDs inteiros, com suporte para consulta da mão atual, rotação e uso das cartas disponíveis.
+- `Turno`: organiza os personagens por iniciativa e controla o avanço circular dos turnos.
 - `Batalha`: controla jogadores, inimigos, estado da batalha e seleção de alvos.
-- `main.c`: integra os módulos, executa os combates e controla a interface textual do jogo.
+- `Jogo`: encapsula o estado completo da partida (combates, baralhos, catálogo de cartas, histórico de log e regras de turno).
+- `Interface`: implementa a janela e o loop gráfico com `raylib`, desenhando a arena, personagens, barras de vida, cartas clicáveis e telas de vitória/derrota.
+- `main.c`: inicializa a interface, executa o loop principal do jogo e finaliza os recursos ao sair.
 
 # Fluxo do jogo
 
-Ao iniciar, o programa cria as cartas, os personagens dos jogadores e um baralho para cada personagem jogável.
+Ao iniciar, o programa cria o catálogo de cartas, os 3 personagens aliados (`Ana`, `Bruno` e `Carla`) e um baralho próprio para cada um.
 
-Em seguida, são executados até dois combates:
+Em seguida, o jogador enfrenta até **3 combates** consecutivos:
 
-1. Os participantes do combate são criados.
-2. A ordem dos personagens é definida pela iniciativa.
-3. O programa verifica se a batalha terminou.
-4. O personagem atual realiza sua ação.
-5. Jogadores escolhem uma carta do próprio baralho.
-6. Inimigos utilizam a carta “Soco”.
-7. O efeito da ação é aplicado.
-8. O turno avança para o próximo personagem.
-9. O ciclo continua até ocorrer vitória, derrota ou saída do jogador.
+1. **Combate 1:** 3 inimigos (30 de vida cada).
+2. **Combate 2:** 2 inimigos (45 de vida cada).
+3. **Combate 3 (Chefe):** 1 chefe (90 de vida).
 
-A vida dos aliados e os seus baralhos permanecem entre os combates.
+Durante cada combate:
+
+1. Os participantes são ordenados por iniciativa no `Turno`.
+2. Na vez de um herói, o jogador clica em uma das 3 cartas da mão para usá-la; a carta utilizada vai para o final da fila do baralho daquele herói.
+3. Na vez de um inimigo, ele aguarda um breve intervalo e utiliza a carta `Soco` contra um herói vivo aleatório.
+4. Após cada ação, o jogo verifica vitória ou derrota; caso contrário, avança o turno pulando personagens derrotados.
+5. Ao vencer um combate intermediário, é possível avançar para a próxima leva mantendo a vida e os baralhos dos aliados.
 
 # Cartas implementadas
 
-Atualmente existem as seguintes cartas:
-
-- `Espadada`: ataque individual no primeiro inimigo vivo.
-- `Curativo`: recupera vida do próprio personagem.
-- `Terremoto`: causa dano em área nos inimigos vivos.
-- `Soco`: ataque individual utilizado pelos inimigos.
-
-No modo automático, o programa escolhe a primeira carta de ataque disponível no baralho do jogador.
+- `Espadada`: ataque individual de 12 de dano no primeiro inimigo vivo.
+- `Curativo`: cura 10 de vida do próprio personagem.
+- `Terremoto`: ataque em área de 7 de dano em todos os inimigos vivos.
+- `Investida`: ataque individual de 15 de dano no primeiro inimigo vivo.
+- `Bandagem`: cura 6 de vida do próprio personagem.
+- `Soco`: ataque individual de 10 de dano utilizado pelos inimigos contra um herói vivo aleatório.
 
 # Interface
 
-A interface atual é textual e utiliza:
+A interface gráfica utiliza a biblioteca **raylib** (`1280x720`) e separa a apresentação da lógica do `Jogo` por meio de funções de consulta e ação declaradas em `src/jogo.h`.
 
-- `printf` para mostrar o estado da batalha, a ordem dos turnos e os efeitos das ações;
-- `fgets` e `sscanf` para ler a escolha da carta do jogador;
-- o argumento `--auto` para executar as escolhas dos jogadores automaticamente.
-
-Ainda não existe uma camada de interface separada. A interação está concentrada no arquivo `main.c`.
+Atualmente a tela exibe:
+- indicador do combate atual;
+- cartões dos heróis e dos inimigos com destaque no personagem da vez e barra de vida proporcional;
+- as 3 cartas disponíveis na mão do herói atual, com seleção por clique do mouse;
+- telas de transição para vitória de combate, vitória final e derrota (com reinício).
 
 # Compilação e execução
+
+O projeto requer a biblioteca **raylib** instalada (em `/usr/local` no Linux, via MSYS2/`C:\raylib`/`./raylib` no Windows, ou Homebrew no macOS).
 
 Para compilar o jogo:
 
@@ -64,44 +66,34 @@ Para compilar o jogo:
 make
 ```
 
-Para executar normalmente:
+Para compilar e executar diretamente:
+
+```bash
+make run
+```
+
+Ou executando o binário gerado:
 
 ```bash
 ./jogo.exe
 ```
 
-Para executar no modo automático:
+Para limpar os arquivos de build e executáveis:
 
 ```bash
-./jogo.exe --auto
-```
-
-Também é possível compilar o teste da lógica de batalha:
-
-```bash
-make test_batalha.exe
-```
-
-E executá-lo com:
-
-```bash
-./test_batalha.exe
+make clean
 ```
 
 # Testes
 
-O arquivo `tests/test_batalha.c` testa:
+Para compilar e executar todos os testes unitários:
 
-- a busca pelo primeiro alvo vivo;
-- a troca de alvo quando um inimigo é derrotado;
-- a ausência de alvo quando todos os inimigos estão mortos;
-- o estado de vitória;
-- o estado de derrota.
+```bash
+make test
+```
 
-# Observações
-
-O baralho atualmente armazena inteiros que funcionam como IDs das cartas. As cartas correspondentes ficam armazenadas no vetor global utilizado pelo `main.c`.
-
-O efeito das cartas já está integrado ao fluxo da batalha, incluindo ataques individuais, ataques em área e cura.
-
-O `Makefile` compila cada módulo separadamente e depois realiza a ligação dos arquivos objeto para gerar o executável do jogo.
+Os testes em `tests/` cobrem:
+- `tests/test_personagem.c`: criação, dano e cura de personagens.
+- `tests/test_turno.c`: ordenação por iniciativa, estabilidade em empates, avanço circular e casos limite.
+- `tests/test_batalha.c`: seleção de alvos, troca de alvo após derrota e estados de vitória/derrota.
+- `tests/test_baralho.c`: inserção, rotação, uso de cartas e casos de erro/limite na fila circular.
