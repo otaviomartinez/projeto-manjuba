@@ -71,3 +71,8 @@ int usarCarta(Baralho *b, int pos) {
     inserirCarta(b, carta);
     return carta;
 }
+
+int cartaNaPosicao(Baralho *b, int pos) {
+    if (pos < 1 || pos > b->qtd) return -1;
+    return b->cartas[(b->inicio + pos - 1) % MAX_CARTAS];
+}

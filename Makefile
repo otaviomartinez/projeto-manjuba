@@ -17,11 +17,11 @@ endif
 
 ifeq ($(shell echo "sh"),sh)
 	MKDIR_BUILD = mkdir -p build
-	RM_CLEAN = rm -rf build jogo.exe test_batalha.exe
+	RM_CLEAN = rm -rf build jogo.exe test_batalha.exe test_baralho.exe
 	RUN_JOGO = ./jogo.exe
 else
 	MKDIR_BUILD = if not exist build mkdir build
-	RM_CLEAN = if exist build rmdir /s /q build & if exist jogo.exe del /q jogo.exe & if exist test_batalha.exe del /q test_batalha.exe
+	RM_CLEAN = if exist build rmdir /s /q build & if exist jogo.exe del /q jogo.exe & if exist test_batalha.exe del /q test_batalha.exe & if exist test_baralho.exe del /q test_baralho.exe
 	RUN_JOGO = .\jogo.exe
 endif
 
@@ -51,6 +51,9 @@ build/main.o: src/main.c src/personagem.h src/turno.h src/carta.h src/batalha.h 
 
 test_batalha.exe: tests/test_batalha.c build/batalha.o build/personagem.o build/turno.o
 	$(CC) $(CFLAGS) tests/test_batalha.c build/batalha.o build/personagem.o build/turno.o -o test_batalha.exe
+
+test_baralho.exe: tests/test_baralho.c build/baralho.o
+	$(CC) $(CFLAGS) tests/test_baralho.c build/baralho.o -o test_baralho.exe
 
 build/baralho.o: src/baralho.c src/baralho.h | build
 	$(CC) $(CFLAGS) -c src/baralho.c -o build/baralho.o

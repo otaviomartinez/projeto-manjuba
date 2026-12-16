@@ -22,5 +22,6 @@ int obterProximaCarta(Baralho *b);
 void mostrarCartasDisponiveis(Baralho *b);
 void rotacionarCarta(Baralho *b);
 int usarCarta(Baralho *b, int pos);
+int cartaNaPosicao(Baralho *b, int pos);
 
 #endif
