@@ -89,19 +89,21 @@ static void desenhar_cartas(Jogo *jogo){
 static void desenhar_arena(Jogo* jogo) {
     Personagem* atual = jogo_personagem_atual(jogo);
 
-    DrawText(TextFormat("COMBATE %d / %d", jogo->combate_atual, NUM_COMBATES), 24, 16, 24, RAYWHITE);
+    DrawText(TextFormat("COMBATE %d / %d", jogo_obter_combate_atual(jogo), NUM_COMBATES), 24, 16, 24, RAYWHITE);
 
     /* Aliados na esquerda */
     DrawText("HEROIS", 60, 80, 20, BLUE);
-    for (int i = 0; i < jogo->batalha.quantidade_jogadores; i++) {
-        const Personagem* p = &jogo->batalha.jogadores[i];
+    int qtd_jogadores = jogo_obter_quantidade_jogadores(jogo);
+    for (int i = 0; i < qtd_jogadores; i++) {
+        const Personagem* p = jogo_obter_jogador(jogo, i);
         desenhar_personagem(p, 60, 115 + i * 110, (p == atual), BLUE);
     }
 
     /* Inimigos na direita */
     DrawText("INIMIGOS", WINDOW_WIDTH - 155, 80, 20, RED);
-    for (int i = 0; i < jogo->batalha.quantidade_inimigos; i++) {
-        const Personagem* p = &jogo->batalha.inimigos[i];
+    int qtd_inimigos = jogo_obter_quantidade_inimigos(jogo);
+    for (int i = 0; i < qtd_inimigos; i++) {
+        const Personagem* p = jogo_obter_inimigo(jogo, i);
         desenhar_personagem(p, WINDOW_WIDTH - 320, 115 + i * 110, (p == atual), RED);
     }
 
@@ -112,13 +114,14 @@ static void desenhar_arena(Jogo* jogo) {
 void loop_jogo(Jogo *jogo){
     float timer = 0;
     Color background = (Color){18, 20, 26, 255};
-    jogo->estado = JOGO_DERROTA;
     while (!WindowShouldClose()){
         BeginDrawing();
 
         ClearBackground(background);
         
-        if(jogo->estado == JOGO_EM_ANDAMENTO){
+        EstadoJogo estado = jogo_obter_estado(jogo);
+
+        if(estado == JOGO_EM_ANDAMENTO){
             if(!jogo_eh_turno_jogador(jogo)){
                 if (timer >= 0.8f){
                     jogo_executar_turno_inimigo(jogo);
@@ -131,7 +134,7 @@ void loop_jogo(Jogo *jogo){
             desenhar_arena(jogo);
         }
 
-        if(jogo->estado == JOGO_DERROTA){
+        if(estado == JOGO_DERROTA){
             Rectangle menu = (Rectangle){0, 0, 1280, 720};
             DrawRectangleRec(menu, RAYWHITE);
             DrawText("Você perdeu o combate!", 400, 360, 40, DARKGRAY);
@@ -143,7 +146,7 @@ void loop_jogo(Jogo *jogo){
             }
         }
         
-        if(jogo->estado == JOGO_VITORIA_COMBATE){
+        if(estado == JOGO_VITORIA_COMBATE){
             Rectangle menu = (Rectangle){0, 0, 1280, 720};
             DrawRectangleRec(menu, RAYWHITE);
             DrawText("Você venceu o combate!", 400, 360, 40, DARKGRAY);
@@ -154,7 +157,7 @@ void loop_jogo(Jogo *jogo){
             }
         }
 
-        if(jogo->estado == JOGO_VITORIA){
+        if(estado == JOGO_VITORIA){
             Rectangle menu = (Rectangle){0, 0, 1280, 720};
             DrawRectangleRec(menu, RAYWHITE);
             DrawText("Você venceu o jogo, parabéns!", 350, 360, 40, DARKGRAY);
