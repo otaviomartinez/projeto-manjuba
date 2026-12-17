@@ -1,7 +1,17 @@
 #ifndef INTERFACE_H
 #define INTERFACE_H
 
+#include <raylib.h>
 #include "jogo.h"
+
+typedef struct {
+    Texture2D background;
+    Texture2D herois[MAX_JOGADORES];
+    Texture2D inimigo;
+    Texture2D chefe;
+    Texture2D cartas[NUM_CARTAS];
+} Sprites;
+
 
 #define WINDOW_WIDTH 1280
 #define WINDOW_HEIGHT 720
