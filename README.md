@@ -58,25 +58,35 @@ Atualmente a tela exibe:
 
 # Compilação e execução
 
-O projeto requer a biblioteca **raylib** instalada (em `/usr/local` no Linux, via MSYS2/`C:\raylib`/`./raylib` no Windows, ou Homebrew no macOS).
+> **Importante:** execute o jogo sempre a partir da **pasta raiz do repositório** (onde está o `Makefile` e a pasta `assets/`), para que os sprites sejam carregados corretamente.
 
-Para compilar o jogo:
+## Pré-requisitos
+
+É necessário ter o compilador **GCC** e a biblioteca **raylib** instalados:
+
+- **Windows (opção recomendada):** instalar a raylib pelo instalador oficial em `C:\raylib` (ele já vem com `w64devkit`, `gcc` e `make` prontos) ou via **MSYS2** (`pacman -S mingw-w64-ucrt-x86_64-raylib`). Também funciona colocando `raylib/include` e `raylib/lib` dentro da pasta do projeto.
+- **Linux:** instalar o `gcc` e a `raylib` em `/usr/local` (com dependências X11/OpenGL).
+- **macOS:** instalar a `raylib` via Homebrew (`brew install raylib`).
+
+## Como compilar e rodar
+
+Na raiz do projeto:
 
 ```bash
 make
-```
-
-Para compilar e executar diretamente:
-
-```bash
 make run
 ```
 
-Ou executando o binário gerado:
+Ou executando o binário gerado diretamente da raiz:
 
 ```bash
 ./jogo.exe
 ```
+
+**No Windows (alternativas):**
+- Se estiver usando CMD/PowerShell com MinGW, use `mingw32-make` no lugar de `make`, e rode `.\jogo.exe`.
+- Se a raylib estiver em outro diretório no Windows, passe o caminho: `make RAYLIB_PATH=D:/seu/caminho`.
+- Pelo **VS Code**, basta abrir a pasta do projeto e pressionar `Ctrl+Shift+B` para compilar.
 
 Para limpar os arquivos de build e executáveis:
 
